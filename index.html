@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --bg:        #060810;
+  --bg2:       #090c14;
+  --panel:     #0d1120;
+  --panel2:    #111827;
+  --panel3:    #161e30;
+  --line:      #1a2236;
+  --line2:     #222e45;
+  --line3:     #2a3a58;
+
+  --jade:      #00e5a0;
+  --jade-dim:  rgba(0,229,160,.1);
+  --jade-glow: rgba(0,229,160,.25);
+
+  --coral:     #ff4d6d;
+  --coral-dim: rgba(255,77,109,.1);
+
+  --amber:     #ffb547;
+  --amber-dim: rgba(255,181,71,.1);
+
+  --sky:       #4db8ff;
+  --sky-dim:   rgba(77,184,255,.1);
+
+  --violet:    #9d6fff;
+  --violet-dim:rgba(157,111,255,.1);
+
+  --text:      #e8edf5;
+  --text2:     #8a9ab8;
+  --text3:     #4a5870;
+
+  --font:      'Outfit', sans-serif;
+  --mono:      'JetBrains Mono', monospace;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --r-2xl:28px;
+
+  --shadow: 0 4px 24px rgba(0,0,0,.4);
+  --shadow-lg: 0 8px 48px rgba(0,0,0,.6);
+  --glow: 0 0 40px rgba(0,229,160,.08);
+}
+
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════════ */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box }
+html { font-size:14px }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Ambient background */
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 15% 0%, rgba(0,229,160,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 85% 100%, rgba(77,184,255,.04) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; height:4px }
+::-webkit-scrollbar-track { background:transparent }
+::-webkit-scrollbar-thumb { background:var(--line3); border-radius:4px }
+
+/* ═══════════════════════════════════════════════
+   LOGIN
+═══════════════════════════════════════════════ */
+#login-screen {
+  position:fixed; inset:0; z-index:1000;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--bg);
+}
+#login-screen::before {
+  content:'';
+  position:absolute; inset:0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2300e5a0' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events:none;
+}
+
+.login-wrap {
+  display:flex; gap:0;
+  background:var(--panel);
+  border:1px solid var(--line2);
+  border-radius:var(--r-2xl);
+  overflow:hidden;
+  box-shadow:var(--shadow-lg), var(--glow);
+  width:900px; max-width:95vw;
+  animation:loginIn .6s cubic-bezier(.16,1,.3,1);
+  position:relative; z-index:1;
+}
+@keyframes loginIn { from{opacity:0;transform:translateY(24px) scale(.97)} to{opacity:1;transform:none} }
+
+.login-left {
+  flex:1; padding:52px 44px;
+  background:linear-gradient(135deg,var(--panel2),var(--panel3));
+  display:flex; flex-direction:column; justify-content:space-between;
+  border-right:1px solid var(--line);
+  min-width:0;
+}
+.l-brand { display:flex; align-items:center; gap:12px; margin-bottom:48px }
+.l-logo {
+  width:44px; height:44px;
+  background:linear-gradient(135deg,var(--jade),#00c87a);
+  border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; box-shadow:0 4px 20px var(--jade-glow);
+}
+.l-brand-name { font-size:20px; font-weight:800; letter-spacing:-.5px }
+.l-brand-tag { font-family:var(--mono); font-size:9px; color:var(--text3); letter-spacing:3px; text-transform:uppercase; margin-top:2px }
+
+.l-hero-title { font-size:36px; font-weight:900; line-height:1.1; letter-spacing:-1.5px; margin-bottom:16px }
+.l-hero-title em { font-style:normal; color:var(--jade) }
+.l-hero-sub { font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:40px }
+
+.demo-grid { display:flex; flex-direction:column; gap:8px }
+.demo-label { font-family:var(--mono); font-size:9px; color:var(--text3); letter-spacing:2px; text-transform:uppercase; margin-bottom:4px }
+.demo-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-sm);
+  cursor:pointer; transition:all .2s;
+  font-size:12px;
+}
+.demo-row:hover { border-color:var(--jade); background:var(--jade-dim); }
+.demo-row-creds { font-family:var(--mono); color:var(--text2) }
+.role-pill {
+  padding:3px 10px; border-radius:20px;
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  border:1px solid;
+}
+.rp-admin  { color:var(--violet); border-color:rgba(157,111,255,.4); background:var(--violet-dim) }
+.rp-del    { color:var(--sky);    border-color:rgba(77,184,255,.4);   background:var(--sky-dim) }
+.rp-etu    { color:var(--jade);   border-color:rgba(0,229,160,.4);    background:var(--jade-dim) }
+
+.login-right { width:380px; padding:52px 44px; display:flex; flex-direction:column; justify-content:center; flex-shrink:0 }
+.login-right h2 { font-size:26px; font-weight:800; letter-spacing:-.5px; margin-bottom:6px }
+.login-right p { font-size:13px; color:var(--text2); margin-bottom:36px }
+
+.fi { margin-bottom:18px }
+.fi label { display:block; font-size:11px; font-weight:700; color:var(--text3); letter-spacing:1px; text-transform:uppercase; margin-bottom:7px }
+.fi input {
+  width:100%; padding:13px 16px;
+  background:var(--panel2); border:1.5px solid var(--line2);
+  border-radius:var(--r-md); color:var(--text);
+  font-family:var(--font); font-size:14px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.fi input:focus { border-color:var(--jade); box-shadow:0 0 0 3px rgba(0,229,160,.12) }
+.fi input::placeholder { color:var(--text3) }
+
+.err-msg {
+  background:var(--coral-dim); border:1px solid var(--coral);
+  border-radius:var(--r-sm); padding:10px 14px;
+  font-size:13px; color:var(--coral);
+  margin-bottom:16px; display:none;
+}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:11px 20px; border-radius:var(--r-md);
+  border:none; cursor:pointer;
+  font-family:var(--font); font-size:13px; font-weight:600;
+  transition:all .18s; white-space:nowrap; text-decoration:none;
+}
+.btn-w100 { width:100%; justify-content:center }
+.btn-prime {
+  background:linear-gradient(135deg,var(--jade),#00c87a);
+  color:#060810; box-shadow:0 4px 20px var(--jade-glow);
+}
+.btn-prime:hover { transform:translateY(-1px); box-shadow:0 8px 30px var(--jade-glow) }
+.btn-prime:active { transform:none }
+.btn-ghost {
+  background:transparent; border:1.5px solid var(--line2); color:var(--text2)
+}
+.btn-ghost:hover { border-color:var(--line3); color:var(--text) }
+.btn-danger {
+  background:var(--coral-dim); border:1.5px solid rgba(255,77,109,.4); color:var(--coral)
+}
+.btn-danger:hover { background:rgba(255,77,109,.18) }
+.btn-sky {
+  background:var(--sky-dim); border:1.5px solid rgba(77,184,255,.4); color:var(--sky)
+}
+.btn-sm { padding:7px 14px; font-size:12px; border-radius:var(--r-sm) }
+.btn-xs { padding:5px 11px; font-size:11px; border-radius:7px }
+
+/* ═══════════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════════ */
+#app { display:none; height:100vh; overflow:hidden; position:relative; z-index:1 }
+
+.shell {
+  display:grid;
+  grid-template-columns:260px 1fr;
+  grid-template-rows:1fr;
+  height:100vh;
+}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar {
+  background:var(--panel);
+  border-right:1px solid var(--line);
+  display:flex; flex-direction:column;
+  overflow:hidden;
+}
+
+.sb-top {
+  padding:24px 20px 0;
+  flex-shrink:0;
+}
+.sb-brand-row { display:flex; align-items:center; gap:11px; padding:0 0 20px }
+.sb-logo-box {
+  width:38px; height:38px;
+  background:linear-gradient(135deg,var(--jade),#00c87a);
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:17px; flex-shrink:0;
+  box-shadow:0 4px 16px var(--jade-glow);
+}
+.sb-app-name { font-size:16px; font-weight:800; letter-spacing:-.3px }
+.sb-app-tag { font-family:var(--mono); font-size:9px; color:var(--text3); letter-spacing:2px; text-transform:uppercase }
+
+.sb-user-card {
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:var(--r-md);
+  padding:14px;
+  margin-bottom:20px;
+}
+.sb-user-inner { display:flex; align-items:center; gap:11px }
+.sb-av {
+  width:38px; height:38px;
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; flex-shrink:0;
+}
+.sb-uname { font-size:13px; font-weight:700; line-height:1.3 }
+.sb-urole { font-family:var(--mono); font-size:10px; margin-top:2px }
+
+.sb-divider {
+  height:1px; background:var(--line);
+  margin:0 0 16px;
+}
+.sb-section-lbl {
+  font-family:var(--mono); font-size:9px; color:var(--text3);
+  letter-spacing:2.5px; text-transform:uppercase;
+  padding:0 16px 8px;
+}
+
+.sb-nav { flex:1; overflow-y:auto; padding:0 8px }
+.nav-item {
+  display:flex; align-items:center; gap:11px;
+  padding:10px 12px;
+  border-radius:var(--r-sm);
+  cursor:pointer; font-size:13px; font-weight:500;
+  color:var(--text3); transition:all .18s;
+  margin-bottom:2px; position:relative;
+}
+.nav-item:hover { color:var(--text2); background:rgba(255,255,255,.03) }
+.nav-item.active {
+  color:var(--jade); background:var(--jade-dim);
+}
+.nav-item.active::before {
+  content:''; position:absolute;
+  left:-8px; top:50%; transform:translateY(-50%);
+  width:3px; height:60%; background:var(--jade);
+  border-radius:0 2px 2px 0;
+}
+.nav-ic { font-size:16px; width:20px; text-align:center; flex-shrink:0 }
+.nav-badge {
+  margin-left:auto;
+  background:var(--coral); color:#fff;
+  border-radius:20px; font-size:10px; font-weight:700;
+  padding:1px 7px; min-width:20px; text-align:center;
+}
+
+.sb-bottom { padding:16px; flex-shrink:0; border-top:1px solid var(--line) }
+.logout-btn {
+  display:flex; align-items:center; gap:9px;
+  padding:10px 14px;
+  border-radius:var(--r-sm);
+  cursor:pointer; font-size:13px; font-weight:600;
+  color:var(--coral); background:var(--coral-dim);
+  border:1px solid rgba(255,77,109,.25);
+  transition:all .2s;
+}
+.logout-btn:hover { background:rgba(255,77,109,.18) }
+
+/* ═══════════════════════════════════════════════
+   MAIN AREA
+═══════════════════════════════════════════════ */
+.main-area {
+  display:flex; flex-direction:column;
+  overflow:hidden; background:var(--bg2);
+}
+
+/* Top bar */
+.topbar {
+  height:60px; flex-shrink:0;
+  background:var(--panel);
+  border-bottom:1px solid var(--line);
+  display:flex; align-items:center;
+  padding:0 32px; gap:16px;
+}
+.topbar-title { font-size:16px; font-weight:700; flex:1 }
+.topbar-actions { display:flex; align-items:center; gap:10px }
+.tb-clock {
+  font-family:var(--mono); font-size:11px; color:var(--text3);
+  background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--r-sm); padding:6px 12px;
+}
+
+/* Content */
+.content-area {
+  flex:1; overflow-y:auto;
+  padding:28px 32px;
+}
+
+/* Page */
+.page { display:none; animation:pageIn .3s ease }
+.page.active { display:block }
+@keyframes pageIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* ═══════════════════════════════════════════════
+   PAGE HEADER
+═══════════════════════════════════════════════ */
+.pg-head {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:24px;
+}
+.pg-head-left h1 {
+  font-size:24px; font-weight:800; letter-spacing:-.8px;
+  display:flex; align-items:baseline; gap:8px;
+}
+.pg-head-left h1 em { font-style:normal; color:var(--jade) }
+.pg-head-sub {
+  font-family:var(--mono); font-size:11px; color:var(--text3);
+  margin-top:4px;
+}
+.pg-head-right { display:flex; gap:8px; align-items:center }
+
+/* ═══════════════════════════════════════════════
+   STAT CARDS
+═══════════════════════════════════════════════ */
+.stats-grid {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  gap:14px; margin-bottom:24px;
+}
+.stat-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  padding:20px;
+  position:relative; overflow:hidden;
+  transition:transform .2s, box-shadow .2s;
+}
+.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow) }
+.stat-card::after {
+  content:''; position:absolute;
+  top:0; left:0; right:0; height:1px;
+}
+.sc-jade::after  { background:linear-gradient(90deg,transparent,var(--jade),transparent) }
+.sc-coral::after { background:linear-gradient(90deg,transparent,var(--coral),transparent) }
+.sc-amber::after { background:linear-gradient(90deg,transparent,var(--amber),transparent) }
+.sc-sky::after   { background:linear-gradient(90deg,transparent,var(--sky),transparent) }
+
+.stat-card-bg {
+  position:absolute; right:-10px; top:-10px;
+  font-size:64px; opacity:.05; pointer-events:none;
+  user-select:none;
+}
+.stat-lbl {
+  font-family:var(--mono); font-size:9px; color:var(--text3);
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:10px;
+}
+.stat-num { font-size:40px; font-weight:900; letter-spacing:-2px; line-height:1 }
+.sc-jade  .stat-num { color:var(--jade) }
+.sc-coral .stat-num { color:var(--coral) }
+.sc-amber .stat-num { color:var(--amber) }
+.sc-sky   .stat-num { color:var(--sky) }
+.stat-foot { display:flex; align-items:center; justify-content:space-between; margin-top:14px }
+.stat-pct { font-size:12px; color:var(--text3) }
+.stat-prog { height:3px; background:var(--line2); border-radius:2px; overflow:hidden; flex:1; margin-left:12px }
+.stat-prog-f { height:100%; border-radius:2px; transition:width 1s ease }
+.sc-jade  .stat-prog-f { background:var(--jade) }
+.sc-coral .stat-prog-f { background:var(--coral) }
+.sc-amber .stat-prog-f { background:var(--amber) }
+.sc-sky   .stat-prog-f { background:var(--sky) }
+
+/* ═══════════════════════════════════════════════
+   PANEL / CARD
+═══════════════════════════════════════════════ */
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+}
+.panel-head {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);
+}
+.panel-title { font-size:13px; font-weight:700 }
+.panel-body { padding:20px }
+
+/* ═══════════════════════════════════════════════
+   TOOLBAR / FILTERS
+═══════════════════════════════════════════════ */
+.toolbar {
+  display:flex; align-items:center; gap:10px;
+  flex-wrap:wrap; margin-bottom:16px;
+}
+.search-field {
+  position:relative; flex:1; min-width:200px; max-width:320px;
+}
+.search-field input {
+  width:100%; padding:9px 14px 9px 36px;
+  background:var(--panel); border:1.5px solid var(--line2);
+  border-radius:var(--r-sm); color:var(--text);
+  font-family:var(--font); font-size:13px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.search-field input:focus { border-color:var(--jade); box-shadow:0 0 0 3px rgba(0,229,160,.1) }
+.search-field input::placeholder { color:var(--text3) }
+.search-field .si { position:absolute; left:11px; top:50%; transform:translateY(-50%); color:var(--text3); font-size:14px }
+
+select.fsel {
+  padding:9px 14px; background:var(--panel); border:1.5px solid var(--line2);
+  border-radius:var(--r-sm); color:var(--text2); font-family:var(--font); font-size:13px;
+  outline:none; cursor:pointer; transition:border-color .2s;
+}
+select.fsel:focus { border-color:var(--jade) }
+
+.pill-btn {
+  padding:8px 16px; border-radius:20px;
+  border:1.5px solid; font-family:var(--font); font-size:12px; font-weight:700;
+  cursor:pointer; transition:all .2s;
+}
+.pb-jade { border-color:var(--jade);  color:var(--jade)  }.pb-jade:hover  { background:var(--jade-dim) }
+.pb-coral { border-color:var(--coral); color:var(--coral) }.pb-coral:hover { background:var(--coral-dim) }
+
+/* ═══════════════════════════════════════════════
+   TABLE
+═══════════════════════════════════════════════ */
+.tbl { width:100%; border-collapse:collapse }
+.tbl thead tr {
+  background:var(--panel2);
+  border-bottom:1px solid var(--line2);
+}
+.tbl th {
+  padding:11px 16px;
+  font-family:var(--mono); font-size:9px; font-weight:600;
+  color:var(--text3); letter-spacing:2px; text-transform:uppercase;
+  text-align:left; white-space:nowrap;
+}
+.tbl th.sortable { cursor:pointer; user-select:none }
+.tbl th.sortable:hover { color:var(--text2) }
+.tbl tbody tr {
+  border-bottom:1px solid var(--line);
+  transition:background .15s;
+}
+.tbl tbody tr:last-child { border-bottom:none }
+.tbl tbody tr:hover { background:rgba(255,255,255,.015) }
+.tbl td { padding:12px 16px; font-size:13px; vertical-align:middle }
+
+.td-num { font-family:var(--mono); font-size:10px; color:var(--text3); width:36px }
+
+.user-cell { display:flex; align-items:center; gap:12px }
+.u-av {
+  width:36px; height:36px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; flex-shrink:0;
+}
+.u-name { font-size:13px; font-weight:600; line-height:1.3 }
+.u-id { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:1px }
+
+.g-chip {
+  display:inline-block; padding:3px 10px;
+  border-radius:6px; font-family:var(--mono); font-size:10px;
+  background:var(--panel2); border:1px solid var(--line2); color:var(--text3);
+}
+
+.rate-cell { display:flex; align-items:center; gap:9px }
+.rate-val { font-family:var(--mono); font-size:12px; font-weight:600; min-width:38px }
+.rate-bar { flex:1; max-width:70px; height:4px; background:var(--line2); border-radius:2px; overflow:hidden }
+.rate-bar-f { height:100%; border-radius:2px }
+
+/* Status buttons */
+.sbg { display:flex; gap:4px }
+.sbb {
+  width:32px; height:32px; border-radius:var(--r-sm);
+  border:1.5px solid var(--line2); background:transparent;
+  cursor:pointer; font-size:13px;
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s; color:var(--text3);
+}
+.sbb:hover { transform:scale(1.08); border-color:var(--line3) }
+.sbb-p.on { background:var(--jade-dim);   border-color:var(--jade);  color:var(--jade) }
+.sbb-a.on { background:var(--coral-dim);  border-color:var(--coral); color:var(--coral) }
+.sbb-l.on { background:var(--amber-dim);  border-color:var(--amber); color:var(--amber) }
+.sbb-e.on { background:var(--sky-dim);    border-color:var(--sky);   color:var(--sky) }
+
+.act-cell { display:flex; gap:4px }
+.ac-btn {
+  width:30px; height:30px;
+  background:var(--panel2); border:1px solid var(--line2);
+  border-radius:var(--r-sm); color:var(--text3); font-size:12px;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .18s;
+}
+.ac-btn:hover { color:var(--text); border-color:var(--line3) }
+.ac-btn.red:hover { color:var(--coral); border-color:var(--coral); background:var(--coral-dim) }
+
+/* ═══════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════ */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:4px 10px; border-radius:6px;
+  font-family:var(--mono); font-size:10px; font-weight:600;
+  border:1px solid;
+}
+.badge-jade  { color:var(--jade);  border-color:rgba(0,229,160,.3);   background:var(--jade-dim) }
+.badge-coral { color:var(--coral); border-color:rgba(255,77,109,.3);  background:var(--coral-dim) }
+.badge-amber { color:var(--amber); border-color:rgba(255,181,71,.3);  background:var(--amber-dim) }
+.badge-sky   { color:var(--sky);   border-color:rgba(77,184,255,.3);  background:var(--sky-dim) }
+.badge-muted { color:var(--text3); border-color:var(--line2);         background:var(--panel2) }
+.badge-violet{ color:var(--violet);border-color:rgba(157,111,255,.3); background:var(--violet-dim) }
+
+/* ═══════════════════════════════════════════════
+   STUDENT DASHBOARD (Étudiant)
+═══════════════════════════════════════════════ */
+.hero-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--r-xl);
+  padding:28px 32px;
+  display:flex; align-items:center; gap:28px;
+  margin-bottom:24px;
+  position:relative; overflow:hidden;
+}
+.hero-card::before {
+  content:''; position:absolute; right:0; top:0; bottom:0;
+  width:40%; background:linear-gradient(90deg,transparent,rgba(0,229,160,.04));
+  pointer-events:none;
+}
+.hero-av {
+  width:72px; height:72px; border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:26px; font-weight:900; flex-shrink:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.hero-info h2 { font-size:20px; font-weight:800; letter-spacing:-.5px; margin-bottom:5px }
+.hero-meta { font-family:var(--mono); font-size:11px; color:var(--text3); margin-bottom:10px }
+.hero-badges { display:flex; gap:7px; flex-wrap:wrap }
+.hero-rate { margin-left:auto; text-align:center; flex-shrink:0 }
+.rate-big { font-size:56px; font-weight:900; letter-spacing:-3px; line-height:1 }
+.rate-lbl { font-family:var(--mono); font-size:9px; color:var(--text3); letter-spacing:2px; text-transform:uppercase; margin-top:4px }
+
+/* Session list */
+.sess-list { display:flex; flex-direction:column; gap:6px }
+.sess-row {
+  display:grid; align-items:center; gap:14px;
+  grid-template-columns:52px 1fr 120px 160px auto;
+  padding:12px 18px;
+  background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--r-md); transition:all .2s;
+  animation:rowIn .3s ease both;
+}
+.sess-row:hover { border-color:var(--line2); background:var(--panel3) }
+.sess-date-box { text-align:center }
+.sess-day { font-size:20px; font-weight:900; line-height:1; color:var(--text) }
+.sess-month { font-family:var(--mono); font-size:9px; color:var(--text3); text-transform:uppercase; letter-spacing:1px }
+.sess-course { font-size:13px; font-weight:700 }
+.sess-time { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:2px }
+.just-btn {
+  padding:7px 13px; border-radius:var(--r-sm);
+  background:var(--amber-dim); border:1.5px solid rgba(255,181,71,.4);
+  color:var(--amber); font-family:var(--font); font-size:11px; font-weight:700;
+  cursor:pointer; transition:all .2s; white-space:nowrap;
+}
+.just-btn:hover { background:rgba(255,181,71,.2) }
+
+/* ═══════════════════════════════════════════════
+   JUSTIFICATIONS
+═══════════════════════════════════════════════ */
+.just-card {
+  background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:18px;
+  margin-bottom:10px; animation:rowIn .3s ease both;
+  transition:border-color .2s;
+}
+.just-card:hover { border-color:var(--line2) }
+.jc-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px }
+.jc-name { font-size:14px; font-weight:700 }
+.jc-meta { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:3px }
+.jc-body {
+  font-size:13px; color:var(--text2); line-height:1.6;
+  padding:12px 14px; background:var(--panel); border-radius:var(--r-sm);
+  border-left:3px solid var(--line3); margin-bottom:12px;
+}
+.jc-actions { display:flex; gap:8px }
+.ja-btn {
+  padding:8px 16px; border-radius:var(--r-sm);
+  font-family:var(--font); font-size:12px; font-weight:700;
+  cursor:pointer; transition:all .2s; border:1.5px solid;
+}
+.ja-ok  { border-color:var(--jade);  color:var(--jade);  background:var(--jade-dim)  }.ja-ok:hover  { background:rgba(0,229,160,.2) }
+.ja-nok { border-color:var(--coral); color:var(--coral); background:var(--coral-dim) }.ja-nok:hover { background:rgba(255,77,109,.2) }
+
+/* ═══════════════════════════════════════════════
+   LOG
+═══════════════════════════════════════════════ */
+.log-row {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:13px 0; border-bottom:1px solid var(--line);
+  animation:rowIn .25s ease both;
+}
+.log-row:last-child { border-bottom:none }
+.log-ic {
+  width:34px; height:34px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; flex-shrink:0;
+}
+.log-body { flex:1; min-width:0 }
+.log-action { font-size:13px; font-weight:600 }
+.log-by { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:3px }
+.log-ts { font-family:var(--mono); font-size:10px; color:var(--text3); white-space:nowrap; text-align:right; flex-shrink:0 }
+
+/* ═══════════════════════════════════════════════
+   DELEGUES
+═══════════════════════════════════════════════ */
+.del-row {
+  display:flex; align-items:center; gap:14px;
+  padding:16px; background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--r-lg); margin-bottom:10px;
+  animation:rowIn .3s ease both; transition:border-color .2s;
+}
+.del-row:hover { border-color:var(--line2) }
+.del-info { flex:1 }
+.del-name { font-size:14px; font-weight:700 }
+.del-meta { font-family:var(--mono); font-size:10px; color:var(--text3); margin-top:3px }
+.del-actions { display:flex; gap:8px }
+
+/* ═══════════════════════════════════════════════
+   MATIÈRES
+═══════════════════════════════════════════════ */
+.mat-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 16px; background:var(--panel2); border:1px solid var(--line);
+  border-radius:var(--r-md); margin-bottom:8px;
+  animation:rowIn .25s ease both; transition:border-color .2s;
+}
+.mat-row:hover { border-color:var(--line2) }
+.mat-name { font-size:13px; font-weight:600 }
+.mat-count { font-family:var(--mono); font-size:10px; color:var(--text3) }
+
+/* ═══════════════════════════════════════════════
+   RAPPORT
+═══════════════════════════════════════════════ */
+.spec-card {
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--r-lg); padding:22px;
+  animation:fadeUp .4s ease both;
+  transition:transform .2s, box-shadow .2s;
+}
+.spec-card:hover { transform:translateY(-3px); box-shadow:var(--shadow) }
+.spec-rate { font-size:44px; font-weight:900; letter-spacing:-2px; line-height:1 }
+.spec-prog { height:6px; background:var(--line2); border-radius:3px; overflow:hidden; margin:12px 0 }
+.spec-prog-f { height:100%; border-radius:3px; transition:width 1s ease }
+
+/* ═══════════════════════════════════════════════
+   MODAL
+═══════════════════════════════════════════════ */
+.modal-over {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.8); backdrop-filter:blur(10px);
+  z-index:900; display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+}
+.modal-over.open { opacity:1; pointer-events:all }
+.modal-box {
+  background:var(--panel);
+  border:1px solid var(--line2);
+  border-radius:var(--r-xl);
+  width:520px; max-width:95vw;
+  max-height:90vh; overflow-y:auto;
+  padding:30px;
+  transform:translateY(16px) scale(.98);
+  transition:transform .25s cubic-bezier(.16,1,.3,1);
+  box-shadow:var(--shadow-lg);
+}
+.modal-over.open .modal-box { transform:none }
+.modal-hd { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px }
+.modal-t { font-size:18px; font-weight:800; letter-spacing:-.3px }
+.modal-x {
+  width:32px; height:32px; border-radius:var(--r-sm);
+  background:var(--panel2); border:1px solid var(--line2);
+  color:var(--text3); cursor:pointer; font-size:16px;
+  display:flex; align-items:center; justify-content:center; transition:all .2s;
+}
+.modal-x:hover { color:var(--text) }
+.modal-ft { display:flex; gap:10px; justify-content:flex-end; margin-top:24px; padding-top:20px; border-top:1px solid var(--line) }
+
+.fi { margin-bottom:16px }
+.fi label { display:block; font-size:11px; font-weight:700; color:var(--text3); letter-spacing:1px; text-transform:uppercase; margin-bottom:7px }
+.fi input, .fi select, .fi textarea {
+  width:100%; padding:11px 14px;
+  background:var(--panel2); border:1.5px solid var(--line2);
+  border-radius:var(--r-md); color:var(--text);
+  font-family:var(--font); font-size:13px; outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.fi input:focus, .fi select:focus, .fi textarea:focus { border-color:var(--jade); box-shadow:0 0 0 3px rgba(0,229,160,.1) }
+.fi input::placeholder, .fi textarea::placeholder { color:var(--text3) }
+.fi textarea { resize:vertical; min-height:80px; line-height:1.5 }
+.f2 { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+.toast-wrap {
+  position:fixed; bottom:24px; right:24px;
+  z-index:9999; display:flex; flex-direction:column; gap:8px;
+}
+.toast {
+  display:flex; align-items:center; gap:10px;
+  padding:12px 18px;
+  background:var(--panel); border:1px solid var(--line2);
+  border-radius:var(--r-md); font-size:13px;
+  box-shadow:var(--shadow-lg);
+  animation:toastIn .3s cubic-bezier(.16,1,.3,1);
+  min-width:240px; border-left:3px solid var(--jade);
+}
+.toast.t-err  { border-left-color:var(--coral) }
+.toast.t-warn { border-left-color:var(--amber) }
+.toast-icon { font-size:15px; flex-shrink:0 }
+@keyframes toastIn { from{opacity:0;transform:translateX(24px)} to{opacity:1;transform:none} }
+
+/* ═══════════════════════════════════════════════
+   EMPTY
+═══════════════════════════════════════════════ */
+.empty-state { padding:56px 20px; text-align:center; color:var(--text3) }
+.empty-icon { font-size:40px; margin-bottom:12px; opacity:.4 }
+.empty-txt { font-size:14px }
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:none} }
+@keyframes rowIn  { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:none} }
+
+/* ═══════════════════════════════════════════════
+   SECTION SELECTOR (session selector)
+═══════════════════════════════════════════════ */
+.sess-selector {
+  display:flex; align-items:center; gap:10px;
+  margin-bottom:18px; flex-wrap:wrap;
+}
+.sess-selector label { font-family:var(--mono); font-size:10px; color:var(--text3); letter-spacing:1px; text-transform:uppercase }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE PC (>1400px wider layout)
+═══════════════════════════════════════════════ */
+@media(min-width:1400px) {
+  .shell { grid-template-columns:280px 1fr }
+  .content-area { padding:32px 40px }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div>
+        <div class="l-brand">
+          <div class="l-logo"><b>ETP</b></div>
+          <div>
+            <div class="l-brand-name">EduTrack Pro</div>
+            <div class="l-brand-tag">Système de présences</div>
+          </div>
+        </div>
+        <h1 class="l-hero-title">Gérez les présences<br>avec <em>précision</em></h1>
+        <p class="l-hero-sub">Plateforme unifiée pour étudiants, délégués et administrateurs. Suivi en temps réel, justifications et rapports complets.</p>
+      </div>
+      <div>
+        <div class="demo-label">Comptes de démonstration</div>
+        <div class="demo-grid">
+          <div class="demo-row" onclick="fillLogin('admin','admin123')">
+            <span class="demo-row-creds">admin / admin123</span>
+            <span class="role-pill rp-admin">Administrateur</span>
+          </div>
+          <div class="demo-row" onclick="fillLogin('delegue1','del123')">
+            <span class="demo-row-creds">delegue1 / del123</span>
+            <span class="role-pill rp-del">Délégué</span>
+          </div>
+          <div class="demo-row" onclick="fillLogin('ETU001','etu123')">
+            <span class="demo-row-creds">ETU001 / etu123</span>
+            <span class="role-pill rp-etu">Étudiant</span>
+          </div>
+          <div class="demo-row" onclick="fillLogin('ETU004','etu123')">
+            <span class="demo-row-creds">ETU004 / etu123</span>
+            <span class="role-pill rp-etu">Étudiant — Maths</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <h2>Connexion</h2>
+      <p>Accédez à votre espace personnel</p>
+      <div class="err-msg" id="login-err">Identifiant ou mot de passe incorrect.</div>
+      <div class="fi"><label>Identifiant</label><input id="lu" placeholder="ex: ETU001 ou admin" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="fi"><label>Mot de passe</label><input type="password" id="lp" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-prime btn-w100" onclick="doLogin()" style="margin-top:8px">Connexion →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <div class="shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-top">
+        <div class="sb-brand-row">
+          <div class="sb-logo-box">📋</div>
+          <div>
+            <div class="sb-app-name">EduTrack Pro</div>
+            <div class="sb-app-tag">Présences</div>
+          </div>
+        </div>
+        <div class="sb-user-card" id="sb-ucard"></div>
+        <div class="sb-divider"></div>
+      </div>
+      <div class="sb-nav" id="sb-nav"></div>
+      <div class="sb-bottom">
+        <div class="logout-btn" onclick="doLogout()">
+          <span>⎋</span> Déconnexion
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <div class="topbar">
+        <div class="topbar-title" id="tb-title">Tableau de bord</div>
+        <div class="topbar-actions">
+          <div class="tb-clock" id="tb-clock">--:--</div>
+        </div>
+      </div>
+      <div class="content-area" id="content">
+        <!-- Pages rendered here -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-over" id="mover" onclick="mOverClose(event)">
+  <div class="modal-box" id="mbox">
+    <div class="modal-hd">
+      <div class="modal-t" id="mtitle"></div>
+      <div class="modal-x" onclick="mClose()">✕</div>
+    </div>
+    <div id="mbody"></div>
+    <div class="modal-ft" id="mfoot"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="tw"></div>
+
+<script>
+'use strict';
+/* ════════════════════════════════════════
+   DATABASE
+════════════════════════════════════════ */
+const DB = {
+  users: [
+    {id:'admin',    pass:'admin123', role:'admin',    nom:'Martin Paul',    spec:'Administration', color:'#9d6fff', groupe:'—'},
+    {id:'delegue1', pass:'del123',   role:'delegue',  nom:'Karim Benali',   spec:'Informatique',   color:'#4db8ff', groupe:'—'},
+    {id:'delegue2', pass:'del456',   role:'delegue',  nom:'Sara Morin',     spec:'Mathématiques',  color:'#4db8ff', groupe:'—'},
+    {id:'ETU001',   pass:'etu123',   role:'etudiant', nom:'Sophie Bernard', spec:'Informatique',   color:'#00e5a0', groupe:'L2-A'},
+    {id:'ETU002',   pass:'etu123',   role:'etudiant', nom:'Lucas Martin',   spec:'Informatique',   color:'#ff4d6d', groupe:'L2-A'},
+    {id:'ETU003',   pass:'etu123',   role:'etudiant', nom:'Emma Petit',     spec:'Informatique',   color:'#ffb547', groupe:'L2-B'},
+    {id:'ETU004',   pass:'etu123',   role:'etudiant', nom:'Noah Durand',    spec:'Mathématiques',  color:'#4db8ff', groupe:'M1-A'},
+    {id:'ETU005',   pass:'etu123',   role:'etudiant', nom:'Léa Moreau',     spec:'Mathématiques',  color:'#9d6fff', groupe:'M1-A'},
+    {id:'ETU006',   pass:'etu123',   role:'etudiant', nom:'Hugo Lefebvre',  spec:'Informatique',   color:'#ff6eb4', groupe:'L2-B'},
+    {id:'ETU007',   pass:'etu123',   role:'etudiant', nom:'Chloé Simon',    spec:'Informatique',   color:'#00d2d3', groupe:'L3-A'},
+    {id:'ETU008',   pass:'etu123',   role:'etudiant', nom:'Tom Laurent',    spec:'Mathématiques',  color:'#ff9f43', groupe:'M1-B'},
+  ],
+  matieres: ['Algorithmique','Bases de données','Réseaux','Mathématiques','Analyse','Algèbre','Probabilités'],
+  sessions: [
+    {id:'S001',matiere:'Algorithmique',   date:'2026-03-10',heure:'08:00–10:00',spec:'Informatique'},
+    {id:'S002',matiere:'Bases de données',date:'2026-03-11',heure:'10:00–12:00',spec:'Informatique'},
+    {id:'S003',matiere:'Réseaux',         date:'2026-03-12',heure:'14:00–16:00',spec:'Informatique'},
+    {id:'S004',matiere:'Mathématiques',   date:'2026-03-13',heure:'08:00–10:00',spec:'Mathématiques'},
+    {id:'S005',matiere:'Analyse',         date:'2026-03-14',heure:'10:00–12:00',spec:'Mathématiques'},
+    {id:'S006',matiere:'Algorithmique',   date:'2026-03-17',heure:'08:00–10:00',spec:'Informatique'},
+  ],
+  presences: {
+    'S001':{'ETU001':'present','ETU002':'absent','ETU003':'present','ETU006':'late','ETU007':'excused'},
+    'S002':{'ETU001':'present','ETU002':'present','ETU003':'absent','ETU006':'present','ETU007':'present'},
+    'S003':{'ETU001':'late',  'ETU002':'absent','ETU003':'present','ETU006':'present','ETU007':'absent'},
+    'S004':{'ETU004':'present','ETU005':'absent','ETU008':'present'},
+    'S005':{'ETU004':'present','ETU005':'present','ETU008':'late'},
+    'S006':{},
+  },
+  justifications: [
+    {id:'J001',userId:'ETU002',sessionId:'S001',motif:'Rendez-vous médical urgent',status:'pending',date:'2026-03-11T09:00'},
+    {id:'J002',userId:'ETU003',sessionId:'S002',motif:'Grève des transports',status:'accepted',date:'2026-03-12T08:00',by:'delegue1'},
+    {id:'J003',userId:'ETU007',sessionId:'S003',motif:'Conférence nationale',status:'refused',date:'2026-03-13T10:00',by:'delegue1'},
+  ],
+  logs: [
+    {id:'L001',uid:'delegue1',action:'Marqué 5 présences — Algorithmique S001',type:'presence',ts:'2026-03-10T08:15'},
+    {id:'L002',uid:'admin',action:'Ajout matière "Réseaux"',type:'config',ts:'2026-03-09T14:00'},
+    {id:'L003',uid:'delegue1',action:'Justification acceptée — Lucas Martin',type:'justif',ts:'2026-03-12T08:05'},
+  ],
+  nx:{S:7,J:4,L:4,U:9}
+};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let CU = null; // current user
+let CP = '';   // current page
+let _presRender = null; // for presence re-render
+
+/* ════════════════════════════════════════
+   AUTH
+════════════════════════════════════════ */
+function fillLogin(u,p){
+  document.getElementById('lu').value=u;
+  document.getElementById('lp').value=p;
+}
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const user=DB.users.find(x=>x.id===u&&x.pass===p);
+  if(!user){document.getElementById('login-err').style.display='block';return;}
+  document.getElementById('login-err').style.display='none';
+  CU=user;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  buildSidebar();
+  startClock();
+  addLog(`Connexion : ${user.nom}`,'login');
+  const def={admin:'presences',delegue:'presences',etudiant:'dashboard'}[user.role];
+  showPage(def);
+  toast(`Bienvenue, ${user.nom.split(' ')[0]} 👋`);
+}
+function doLogout(){
+  addLog(`Déconnexion : ${CU.nom}`,'login');
+  CU=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('lu').value='';
+  document.getElementById('lp').value='';
+}
+
+/* ════════════════════════════════════════
+   SIDEBAR
+════════════════════════════════════════ */
+function buildSidebar(){
+  const init=CU.nom.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  const rLabel={admin:'Administrateur',delegue:'Délégué',etudiant:'Étudiant'}[CU.role];
+  document.getElementById('sb-ucard').innerHTML=`
+    <div class="sb-user-inner">
+      <div class="sb-av" style="background:${CU.color}20;color:${CU.color}">${init}</div>
+      <div>
+        <div class="sb-uname">${CU.nom}</div>
+        <div class="sb-urole" style="color:${CU.color}">${rLabel}</div>
+      </div>
+    </div>`;
+
+  const navCfg={
+    etudiant:[
+      {id:'dashboard',icon:'⊞',lbl:'Tableau de bord'},
+      {id:'mes-absences',icon:'📅',lbl:'Mes absences'},
+    ],
+    delegue:[
+      {id:'presences',icon:'📋',lbl:'Présences'},
+      {id:'etudiants',icon:'👥',lbl:'Étudiants'},
+      {id:'justifications',icon:'✉',lbl:'Justifications',badge:true},
+      {id:'matieres',icon:'📚',lbl:'Matières'},
+      {id:'rapport',icon:'📊',lbl:'Rapports'},
+    ],
+    admin:[
+      {id:'presences',icon:'📋',lbl:'Présences'},
+      {id:'etudiants',icon:'👥',lbl:'Étudiants'},
+      {id:'justifications',icon:'✉',lbl:'Justifications',badge:true},
+      {id:'matieres',icon:'📚',lbl:'Matières'},
+      {id:'rapport',icon:'📊',lbl:'Rapports'},
+      {id:'delegues',icon:'🎓',lbl:'Délégués'},
+      {id:'journal',icon:'🔍',lbl:'Journal'},
+    ],
+  };
+
+  const items=navCfg[CU.role]||[];
+  document.getElementById('sb-nav').innerHTML=
+    `<div class="sb-section-lbl" style="padding:8px 16px 6px">Menu principal</div>`+
+    items.map(it=>{
+      const cnt=it.badge?DB.justifications.filter(j=>j.status==='pending').length:0;
+      return `<div class="nav-item" id="ni-${it.id}" onclick="showPage('${it.id}')">
+        <span class="nav-ic">${it.icon}</span>
+        <span>${it.lbl}</span>
+        ${cnt>0?`<span class="nav-badge">${cnt}</span>`:''}
+      </div>`;
+    }).join('');
+}
+
+function updateNavBadge(){
+  const cnt=DB.justifications.filter(j=>j.status==='pending').length;
+  document.querySelectorAll('.nav-badge').forEach(el=>{
+    el.textContent=cnt; el.style.display=cnt>0?'':'none';
+  });
+}
+
+/* ════════════════════════════════════════
+   ROUTING
+════════════════════════════════════════ */
+const PAGE_TITLES={presences:'Gestion des présences',etudiants:'Gestion des étudiants',justifications:'Justifications',matieres:'Matières',rapport:'Rapports',delegues:'Délégués de classe',journal:"Journal d'activité",dashboard:'Mon espace','mes-absences':'Mes absences'};
+
+function showPage(page){
+  CP=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('ni-'+page)?.classList.add('active');
+  document.getElementById('tb-title').textContent=PAGE_TITLES[page]||page;
+  const renders={
+    presences:rPresences, etudiants:rEtudiants,
+    justifications:rJustifications, matieres:rMatieres,
+    rapport:rRapport, delegues:rDelegues,
+    journal:rJournal, dashboard:rDashboard,
+    'mes-absences':rMesAbsences,
+  };
+  const fn=renders[page];
+  if(fn){document.getElementById('content').innerHTML='';fn();}
+}
+
+/* ════════════════════════════════════════
+   HELPERS
+════════════════════════════════════════ */
+const ini=u=>u.nom.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const rc=r=>r>=80?'var(--jade)':r>=60?'var(--amber)':'var(--coral)';
+
+function getRate(uid){
+  const u=DB.users.find(x=>x.id===uid); if(!u) return {rate:100,p:0,a:0,l:0,e:0,tot:0};
+  const ss=DB.sessions.filter(s=>s.spec===u.spec);
+  let p=0,a=0,l=0,e=0;
+  ss.forEach(s=>{
+    const st=(DB.presences[s.id]||{})[uid]||'none';
+    if(st==='present')p++; else if(st==='absent')a++; else if(st==='late')l++; else if(st==='excused')e++;
+  });
+  const tot=ss.length, rate=tot>0?Math.round(((p+l+e)/tot)*100):100;
+  return {rate,p,a,l,e,tot};
+}
+
+function stBadge(s){
+  const M={present:['badge-jade','✓ Présent'],absent:['badge-coral','✗ Absent'],late:['badge-amber','⌛ Retard'],excused:['badge-sky','✉ Justifié'],none:['badge-muted','— N/A']};
+  const[c,t]=M[s]||M.none; return `<span class="badge ${c}">${t}</span>`;
+}
+
+function fDate(iso){
+  if(!iso)return'';
+  const d=new Date(iso.includes('T')?iso:iso+'T00:00');
+  return d.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+}
+function fTime(iso){
+  if(!iso)return'';
+  return new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+}
+
+function addLog(action,type){
+  DB.logs.unshift({id:'L'+(DB.nx.L++),uid:CU?.id||'sys',action,type,ts:new Date().toISOString()});
+}
+
+function startClock(){
+  const upd=()=>{
+    const n=new Date();
+    document.getElementById('tb-clock').textContent=
+      n.toLocaleDateString('fr-FR',{weekday:'short',day:'2-digit',month:'short'})+' · '+
+      n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  };
+  upd(); setInterval(upd,30000);
+}
+
+/* ════════════════════════════════════════
+   PAGE: PRESENCES
+════════════════════════════════════════ */
+function rPresences(){
+  const c=document.getElementById('content');
+  const latestSid=DB.sessions[DB.sessions.length-1]?.id||'';
+
+  function build(sid){
+    const sess=DB.sessions.find(s=>s.id===sid);
+    if(!sess){c.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-txt">Aucune session disponible</div></div>';return;}
+    if(!DB.presences[sid])DB.presences[sid]={};
+
+    const studs=DB.users.filter(u=>u.role==='etudiant'&&u.spec===sess.spec);
+    const q=(document.getElementById('ps-q')?.value||'').toLowerCase();
+    const gf=document.getElementById('ps-g')?.value||'';
+    const sf=document.getElementById('ps-s')?.value||'';
+    const filtered=studs.filter(s=>{
+      if(q&&!s.nom.toLowerCase().includes(q)&&!s.id.toLowerCase().includes(q))return false;
+      if(gf&&s.groupe!==gf)return false;
+      const st=(DB.presences[sid][s.id]||'none');
+      if(sf&&st!==sf)return false;
+      return true;
+    });
+
+    const cnt={p:0,a:0,l:0,e:0,n:0};
+    studs.forEach(s=>{ const st=DB.presences[sid][s.id]||'none'; if(cnt[st[0]]!==undefined)cnt[st[0]]++;else cnt.n++; });
+    // recount properly
+    cnt.p=studs.filter(s=>(DB.presences[sid][s.id]||'none')==='present').length;
+    cnt.a=studs.filter(s=>(DB.presences[sid][s.id]||'none')==='absent').length;
+    cnt.l=studs.filter(s=>(DB.presences[sid][s.id]||'none')==='late').length;
+    cnt.e=studs.filter(s=>(DB.presences[sid][s.id]||'none')==='excused').length;
+    const tot=studs.length;
+    const pct=n=>tot>0?Math.round(n/tot*100):0;
+
+    const groups=[...new Set(studs.map(s=>s.groupe))].sort();
+    const specList=[...new Set(DB.sessions.map(s=>s.spec))];
+    const sessOpts=DB.sessions.filter(s=>s.spec===sess.spec).map(s=>
+      `<option value="${s.id}" ${s.id===sid?'selected':''}>${s.matiere} — ${fDate(s.date)}</option>`).join('');
+
+    c.innerHTML=`
+    <div class="pg-head">
+      <div class="pg-head-left">
+        <h1>Gestion des <em>Présences</em></h1>
+        <div class="pg-head-sub">${sess.matiere} · ${sess.spec} · ${fDate(sess.date)} · ${sess.heure}</div>
+      </div>
+      <div class="pg-head-right">
+        <button class="btn btn-ghost btn-sm" onclick="openAddSession()">＋ Session</button>
+        <button class="btn btn-prime btn-sm" onclick="doExportWord()">📄 Export Word</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card sc-jade">
+        <div class="stat-card-bg">✓</div>
+        <div class="stat-lbl">Présents</div>
+        <div class="stat-num">${cnt.p}</div>
+        <div class="stat-foot"><span class="stat-pct">${pct(cnt.p)}%</span><div class="stat-prog"><div class="stat-prog-f" style="width:${pct(cnt.p)}%"></div></div></div>
+      </div>
+      <div class="stat-card sc-coral">
+        <div class="stat-card-bg">✗</div>
+        <div class="stat-lbl">Absents</div>
+        <div class="stat-num">${cnt.a}</div>
+        <div class="stat-foot"><span class="stat-pct">${pct(cnt.a)}%</span><div class="stat-prog"><div class="stat-prog-f" style="width:${pct(cnt.a)}%"></div></div></div>
+      </div>
+      <div class="stat-card sc-amber">
+        <div class="stat-card-bg">⌛</div>
+        <div class="stat-lbl">En retard</div>
+        <div class="stat-num">${cnt.l}</div>
+        <div class="stat-foot"><span class="stat-pct">${pct(cnt.l)}%</span><div class="stat-prog"><div class="stat-prog-f" style="width:${pct(cnt.l)}%"></div></div></div>
+      </div>
+      <div class="stat-card sc-sky">
+        <div class="stat-card-bg">✉</div>
+        <div class="stat-lbl">Justifiés</div>
+        <div class="stat-num">${cnt.e}</div>
+        <div class="stat-foot"><span class="stat-pct">${pct(cnt.e)}%</span><div class="stat-prog"><div class="stat-prog-f" style="width:${pct(cnt.e)}%"></div></div></div>
+      </div>
+    </div>
+
+    <div class="sess-selector">
+      <label>Spécialité :</label>
+      <select class="fsel" onchange="rebuildSessOpts(this.value,build)">
+        ${specList.map(sp=>`<option value="${sp}" ${sp===sess.spec?'selected':''}>${sp}</option>`).join('')}
+      </select>
+      <label>Session :</label>
+      <select class="fsel" id="sess-select" onchange="build(this.value)" style="min-width:280px">${sessOpts}</select>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-field"><span class="si">🔍</span><input id="ps-q" placeholder="Rechercher un étudiant…" oninput="build('${sid}')"></div>
+      <select class="fsel" id="ps-g" onchange="build('${sid}')">
+        <option value="">Tous les groupes</option>${groups.map(g=>`<option>${g}</option>`).join('')}
+      </select>
+      <select class="fsel" id="ps-s" onchange="build('${sid}')">
+        <option value="">Tous les statuts</option>
+        <option value="present">Présents</option><option value="absent">Absents</option>
+        <option value="late">En retard</option><option value="excused">Justifiés</option>
+        <option value="none">Non marqués</option>
+      </select>
+      <button class="pill-btn pb-jade" onclick="markAll('${sid}','present',build)">✓ Tous présents</button>
+      <button class="pill-btn pb-coral" onclick="markAll('${sid}','absent',build)">✗ Tous absents</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">${sess.matiere} — ${sess.spec}</span>
+        <span class="badge badge-muted">${filtered.length} étudiant${filtered.length!==1?'s':''}</span>
+      </div>
+      <table class="tbl">
+        <thead><tr>
+          <th class="sortable" onclick="sortTbl('num')">N°</th>
+          <th class="sortable" onclick="sortTbl('nom')">Étudiant</th>
+          <th>Groupe</th>
+          <th class="sortable" onclick="sortTbl('rate')">Taux présence</th>
+          <th>Statut — ${fDate(sess.date)}</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody id="pres-tbody">
+          ${filtered.length===0?`<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-txt">Aucun résultat</div></div></td></tr>`:
+            filtered.map((s,i)=>{
+              const st=DB.presences[sid][s.id]||'none';
+              const {rate}=getRate(s.id);
+              const color=rc(rate);
+              return `<tr style="animation-delay:${i*.03}s">
+                <td class="td-num">${String(i+1).padStart(2,'0')}</td>
+                <td><div class="user-cell">
+                  <div class="u-av" style="background:${s.color}20;color:${s.color}">${ini(s)}</div>
+                  <div><div class="u-name">${s.nom}</div><div class="u-id">${s.id}</div></div>
+                </div></td>
+                <td><span class="g-chip">${s.groupe||'—'}</span></td>
+                <td><div class="rate-cell">
+                  <span class="rate-val" style="color:${color}">${rate}%</span>
+                  <div class="rate-bar"><div class="rate-bar-f" style="width:${rate}%;background:${color}"></div></div>
+                </div></td>
+                <td><div class="sbg">
+                  <button class="sbb sbb-p ${st==='present'?'on':''}" onclick="setPres('${sid}','${s.id}','present',build)" title="Présent">✓</button>
+                  <button class="sbb sbb-a ${st==='absent'?'on':''}" onclick="setPres('${sid}','${s.id}','absent',build)" title="Absent">✗</button>
+                  <button class="sbb sbb-l ${st==='late'?'on':''}" onclick="setPres('${sid}','${s.id}','late',build)" title="En retard">⌛</button>
+                  <button class="sbb sbb-e ${st==='excused'?'on':''}" onclick="setPres('${sid}','${s.id}','excused',build)" title="Justifié">✉</button>
+                </div></td>
+                <td><div class="act-cell">
+                  <button class="ac-btn" onclick="vDetail('${s.id}')" title="Détails">👁</button>
+                  <button class="ac-btn red" onclick="rmEtudiant('${s.id}')" title="Supprimer">🗑</button>
+                </div></td>
+              </tr>`;
+            }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+    _presRender=()=>build(sid);
+  }
+
+  build(latestSid);
+}
+
+function rebuildSessOpts(spec,cb){
+  const opts=DB.sessions.filter(s=>s.spec===spec).map(s=>
+    `<option value="${s.id}">${s.matiere} — ${fDate(s.date)}</option>`).join('');
+  document.getElementById('sess-select').innerHTML=opts;
+  const newSid=DB.sessions.find(s=>s.spec===spec)?.id||'';
+  if(newSid)cb(newSid);
+}
+
+function setPres(sid,uid,status,cb){
+  if(!DB.presences[sid])DB.presences[sid]={};
+  const prev=DB.presences[sid][uid]||'none';
+  DB.presences[sid][uid]=prev===status?'none':status;
+  const u=DB.users.find(x=>x.id===uid);
+  const lbl={present:'Présent',absent:'Absent',late:'En retard',excused:'Justifié',none:'Effacé'};
+  addLog(`${u?.nom} → ${lbl[DB.presences[sid][uid]]} (${sid})`,'presence');
+  toast(`${u?.nom.split(' ')[0]} : ${lbl[DB.presences[sid][uid]]}`);
+  cb(sid);
+}
+
+function markAll(sid,status,cb){
+  const sess=DB.sessions.find(s=>s.id===sid);
+  if(!sess)return;
+  DB.users.filter(u=>u.role==='etudiant'&&u.spec===sess.spec).forEach(u=>{
+    if(!DB.presences[sid])DB.presences[sid]={};
+    DB.presences[sid][u.id]=status;
+  });
+  addLog(`Tous ${status==='present'?'présents':'absents'} — ${sid}`,'presence');
+  toast(`Tous marqués ${status==='present'?'présents ✓':'absents ✗'}`);
+  cb(sid);
+}
+
+/* ════════════════════════════════════════
+   PAGE: ÉTUDIANTS
+════════════════════════════════════════ */
+function rEtudiants(){
+  const c=document.getElementById('content');
+  function build(){
+    const q=(document.getElementById('eq')?.value||'').toLowerCase();
+    const sf=document.getElementById('es')?.value||'';
+    const gf=document.getElementById('eg')?.value||'';
+    const studs=DB.users.filter(u=>u.role==='etudiant').filter(s=>{
+      if(q&&!s.nom.toLowerCase().includes(q)&&!s.id.toLowerCase().includes(q))return false;
+      if(sf&&s.spec!==sf)return false;
+      if(gf&&s.groupe!==gf)return false;
+      return true;
+    });
+    const specs=[...new Set(DB.users.filter(u=>u.role==='etudiant').map(u=>u.spec))];
+    const groups=[...new Set(DB.users.filter(u=>u.role==='etudiant').map(u=>u.groupe))].sort();
+
+    c.innerHTML=`
+    <div class="pg-head">
+      <div class="pg-head-left">
+        <h1>Gestion des <em>Étudiants</em></h1>
+        <div class="pg-head-sub">${DB.users.filter(u=>u.role==='etudiant').length} étudiants inscrits</div>
+      </div>
+      <div class="pg-head-right">
+        <button class="btn btn-prime btn-sm" onclick="openAddEtudiant()">＋ Ajouter étudiant</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-field"><span class="si">🔍</span><input id="eq" placeholder="Rechercher…" oninput="build2()"></div>
+      <select class="fsel" id="es" onchange="build2()">
+        <option value="">Toutes spécialités</option>${specs.map(s=>`<option>${s}</option>`).join('')}
+      </select>
+      <select class="fsel" id="eg" onchange="build2()">
+        <option value="">Tous les groupes</option>${groups.map(g=>`<option>${g}</option>`).join('')}
+      </select>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">Liste des étudiants</span>
+        <span class="badge badge-muted">${studs.length} résultat${studs.length!==1?'s':''}</span>
+      </div>
+      <table class="tbl">
+        <thead><tr>
+          <th>N°</th><th>Étudiant</th><th>Spécialité</th><th>Groupe</th>
+          <th>Taux présence</th><th>Absences</th><th>Actions</th>
+        </tr></thead>
+        <tbody>
+          ${studs.length===0?`<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👥</div><div class="empty-txt">Aucun étudiant trouvé</div></div></td></tr>`:
+            studs.map((s,i)=>{
+              const {rate,a,tot}=getRate(s.id);
+              const color=rc(rate);
+              return `<tr style="animation-delay:${i*.03}s">
+                <td class="td-num">${String(i+1).padStart(2,'0')}</td>
+                <td><div class="user-cell">
+                  <div class="u-av" style="background:${s.color}20;color:${s.color}">${ini(s)}</div>
+                  <div><div class="u-name">${s.nom}</div><div class="u-id">${s.id}</div></div>
+                </div></td>
+                <td><span class="badge badge-sky" style="font-size:10px">${s.spec}</span></td>
+                <td><span class="g-chip">${s.groupe||'—'}</span></td>
+                <td><div class="rate-cell">
+                  <span class="rate-val" style="color:${color}">${rate}%</span>
+                  <div class="rate-bar"><div class="rate-bar-f" style="width:${rate}%;background:${color}"></div></div>
+                </div></td>
+                <td><span class="badge ${a>=3?'badge-coral':'badge-muted'}">${a} abs</span></td>
+                <td><div class="act-cell">
+                  <button class="ac-btn" onclick="vDetail('${s.id}')" title="Voir détail">👁</button>
+                  <button class="ac-btn" onclick="editEtudiant('${s.id}')" title="Modifier">✏</button>
+                  <button class="ac-btn red" onclick="rmEtudiant('${s.id}')" title="Supprimer">🗑</button>
+                </div></td>
+              </tr>`;
+            }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+    window.build2=build;
+  }
+  window.build2=build;
+  build();
+}
+
+function openAddEtudiant(editId=null){
+  const u=editId?DB.users.find(x=>x.id===editId):null;
+  const specs=[...new Set(DB.sessions.map(s=>s.spec))];
+  openModal(editId?'Modifier l\'étudiant':'Ajouter un étudiant',`
+    <div class="f2">
+      <div class="fi"><label>Prénom</label><input id="ef-prenom" placeholder="Sophie" value="${u?u.nom.split(' ')[0]:''}"></div>
+      <div class="fi"><label>Nom</label><input id="ef-nom" placeholder="Bernard" value="${u?u.nom.split(' ').slice(1).join(' '):''}"></div>
+    </div>
+    <div class="f2">
+      <div class="fi"><label>N° Étudiant</label><input id="ef-id" placeholder="ETU009" value="${u?u.id:''}" ${editId?'readonly':''}></div>
+      <div class="fi"><label>Groupe</label><input id="ef-grp" placeholder="L2-A" value="${u?u.groupe:''}"></div>
+    </div>
+    <div class="f2">
+      <div class="fi"><label>Spécialité</label>
+        <select id="ef-spec">${specs.map(s=>`<option ${u&&s===u.spec?'selected':''}>${s}</option>`).join('')}</select>
+      </div>
+      <div class="fi"><label>Mot de passe</label><input type="password" id="ef-pass" placeholder="${editId?'Laisser vide = inchangé':'••••••'}" ${editId?'':''}></div>
+    </div>
+  `,[
+    {l:'Annuler',c:'btn-ghost',fn:'mClose()'},
+    {l:editId?'Enregistrer':'Ajouter',c:'btn-prime',fn:`saveEtudiant('${editId||''}')`},
+  ]);
+}
+
+function saveEtudiant(editId){
+  const prenom=document.getElementById('ef-prenom').value.trim();
+  const nom=document.getElementById('ef-nom').value.trim();
+  const id=document.getElementById('ef-id').value.trim();
+  const grp=document.getElementById('ef-grp').value.trim();
+  const spec=document.getElementById('ef-spec').value;
+  const pass=document.getElementById('ef-pass').value;
+  if(!prenom||!nom){toast('Prénom et nom requis','t-err');return;}
+  if(!id){toast('N° étudiant requis','t-err');return;}
+  const fullNom=`${prenom} ${nom}`;
+  const COLORS=['#00e5a0','#ff4d6d','#ffb547','#4db8ff','#9d6fff','#ff6eb4','#00d2d3','#ff9f43','#55efc4','#a29bfe'];
+  if(editId){
+    const u=DB.users.find(x=>x.id===editId);
+    if(u){ u.nom=fullNom; u.groupe=grp||'—'; u.spec=spec; if(pass)u.pass=pass; }
+    addLog(`Modification étudiant : ${fullNom}`,'config');
+    toast(`${fullNom} modifié ✓`);
+  } else {
+    if(DB.users.find(x=>x.id===id)){toast('ID déjà utilisé','t-err');return;}
+    if(!pass){toast('Mot de passe requis','t-err');return;}
+    DB.users.push({id,pass,role:'etudiant',nom:fullNom,spec,color:COLORS[DB.nx.U%COLORS.length],groupe:grp||'—'});
+    DB.nx.U++;
+    addLog(`Ajout étudiant : ${fullNom} (${id})`,'config');
+    toast(`${fullNom} ajouté ✓`);
+  }
+  mClose(); rEtudiants();
+}
+
+function editEtudiant(id){ openAddEtudiant(id) }
+
+function rmEtudiant(id){
+  const u=DB.users.find(x=>x.id===id);
+  if(!u)return;
+  openModal('Confirmer la suppression',`
+    <div style="text-align:center;padding:16px 0">
+      <div style="font-size:40px;margin-bottom:12px">🗑</div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">${u.nom}</div>
+      <div style="font-size:13px;color:var(--text3)">Cette action est irréversible. Toutes les données de présence seront conservées.</div>
+    </div>
+  `,[
+    {l:'Annuler',c:'btn-ghost',fn:'mClose()'},
+    {l:'Supprimer définitivement',c:'btn-danger',fn:`confirmRmEtu('${id}')`},
+  ]);
+}
+
+function confirmRmEtu(id){
+  const u=DB.users.find(x=>x.id===id);
+  DB.users=DB.users.filter(x=>x.id!==id);
+  addLog(`Suppression étudiant : ${u?.nom}`,'config');
+  mClose(); toast(`${u?.nom} supprimé`,'t-warn');
+  if(CP==='etudiants')rEtudiants();
+  else if(CP==='presences')rPresences();
+}
+
+/* ════════════════════════════════════════
+   STUDENT DETAIL MODAL
+════════════════════════════════════════ */
+function vDetail(uid){
+  const u=DB.users.find(x=>x.id===uid);
+  if(!u)return;
+  const {rate,p,a,l,e,tot}=getRate(uid);
+  const color=rc(rate);
+  const mySess=DB.sessions.filter(s=>s.spec===u.spec);
+  openModal(`Détail — ${u.nom}`,`
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--line)">
+      <div class="u-av" style="width:56px;height:56px;border-radius:14px;font-size:18px;background:${u.color}20;color:${u.color}">${ini(u)}</div>
+      <div>
+        <div style="font-size:17px;font-weight:800">${u.nom}</div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:3px">${u.id} · ${u.groupe||'—'} · ${u.spec}</div>
+        <div style="font-size:36px;font-weight:900;letter-spacing:-2px;color:${color};margin-top:6px">${rate}%</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px">
+      <span class="badge badge-jade">✓ ${p} présences</span>
+      <span class="badge badge-coral">✗ ${a} absences</span>
+      <span class="badge badge-amber">⌛ ${l} retards</span>
+      <span class="badge badge-sky">✉ ${e} justifiés</span>
+      <span class="badge badge-muted">${tot} sessions</span>
+    </div>
+    <div style="max-height:240px;overflow-y:auto">
+      ${mySess.map(s=>{
+        const st=(DB.presences[s.id]||{})[uid]||'none';
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)">
+          <div><span style="font-size:13px;font-weight:600">${s.matiere}</span> <span style="font-family:var(--mono);font-size:10px;color:var(--text3)">· ${fDate(s.date)}</span></div>
+          ${stBadge(st)}
+        </div>`;
+      }).join('')}
+    </div>
+  `,[{l:'Fermer',c:'btn-ghost',fn:'mClose()'}]);
+}
+
+/* ════════════════════════════════════════
+   PAGE: JUSTIFICATIONS
+════════════════════════════════════════ */
+function rJustifications(){
+  const c=document.getElementById('content');
+  const pend=DB.justifications.filter(j=>j.status==='pending');
+  const done=DB.justifications.filter(j=>j.status!=='pending');
+
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Gestion des <em>Justifications</em></h1>
+      <div class="pg-head-sub">${pend.length} en attente · ${done.length} traitées</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">
+        ⏳ En attente <span style="background:var(--coral);color:#fff;border-radius:10px;padding:1px 7px;margin-left:6px;font-size:10px">${pend.length}</span>
+      </div>
+      ${pend.length===0?`<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-txt">Aucune en attente</div></div>`:
+        pend.map(j=>{
+          const u=DB.users.find(x=>x.id===j.userId);
+          const s=DB.sessions.find(x=>x.id===j.sessionId);
+          return `<div class="just-card">
+            <div class="jc-head">
+              <div>
+                <div style="display:flex;align-items:center;gap:9px">
+                  <div class="u-av" style="width:30px;height:30px;border-radius:8px;background:${u?.color||'#00e5a0'}20;color:${u?.color||'#00e5a0'};font-size:11px">${ini(u||{nom:'??'})}</div>
+                  <span class="jc-name">${u?.nom||'?'}</span>
+                </div>
+                <div class="jc-meta">📅 ${s?.matiere||'?'} — ${fDate(s?.date||'')} · ${fTime(j.date)}</div>
+              </div>
+              <span class="badge badge-amber">En attente</span>
+            </div>
+            <div class="jc-body">💬 ${j.motif}</div>
+            <div class="jc-actions">
+              <button class="ja-btn ja-ok" onclick="treatJ('${j.id}','accepted')">✓ Accepter</button>
+              <button class="ja-btn ja-nok" onclick="treatJ('${j.id}','refused')">✗ Refuser</button>
+            </div>
+          </div>`;
+        }).join('')}
+    </div>
+    <div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px">
+        📁 Traitées (${done.length})
+      </div>
+      ${done.length===0?`<div class="empty-state"><div class="empty-icon">📂</div><div class="empty-txt">Aucune traitée</div></div>`:
+        done.map(j=>{
+          const u=DB.users.find(x=>x.id===j.userId);
+          const s=DB.sessions.find(x=>x.id===j.sessionId);
+          const b=j.status==='accepted'?'<span class="badge badge-jade">Acceptée ✓</span>':'<span class="badge badge-coral">Refusée ✗</span>';
+          return `<div class="just-card" style="opacity:.8">
+            <div class="jc-head">
+              <div><span class="jc-name">${u?.nom||'?'}</span><div class="jc-meta">${s?.matiere||'?'} — ${fDate(s?.date||'')}</div></div>
+              ${b}
+            </div>
+            <div class="jc-body" style="font-size:12px;color:var(--text3)">💬 ${j.motif}</div>
+          </div>`;
+        }).join('')}
+    </div>
+  </div>`;
+}
+
+function treatJ(jid,dec){
+  const j=DB.justifications.find(x=>x.id===jid); if(!j)return;
+  j.status=dec; j.by=CU.id;
+  if(dec==='accepted'){
+    if(!DB.presences[j.sessionId])DB.presences[j.sessionId]={};
+    DB.presences[j.sessionId][j.userId]='excused';
+  }
+  const u=DB.users.find(x=>x.id===j.userId);
+  addLog(`Justification ${dec==='accepted'?'acceptée':'refusée'} — ${u?.nom}`,'justif');
+  toast(dec==='accepted'?'Justification acceptée ✓':'Justification refusée',dec==='accepted'?'':'t-warn');
+  updateNavBadge(); rJustifications();
+}
+
+/* ════════════════════════════════════════
+   PAGE: MATIÈRES
+════════════════════════════════════════ */
+function rMatieres(){
+  const c=document.getElementById('content');
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Gestion des <em>Matières</em></h1>
+      <div class="pg-head-sub">${DB.matieres.length} matières enregistrées</div>
+    </div>
+    <div class="pg-head-right">
+      <button class="btn btn-prime btn-sm" onclick="openAddMat()">＋ Ajouter</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">📚 Liste des matières</span></div>
+      <div class="panel-body" id="mat-list">
+        ${DB.matieres.map((m,i)=>{
+          const n=DB.sessions.filter(s=>s.matiere===m).length;
+          return `<div class="mat-row" style="animation-delay:${i*.04}s">
+            <div>
+              <div class="mat-name">${m}</div>
+              <div class="mat-count">${n} session${n!==1?'s':''}</div>
+            </div>
+            <button class="ac-btn red" onclick="delMat('${m}')" title="Supprimer">🗑</button>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">📋 Sessions par matière</span></div>
+      <div class="panel-body">
+        ${DB.matieres.map(m=>{
+          const ss=DB.sessions.filter(s=>s.matiere===m);
+          return ss.length===0?'':`<div style="margin-bottom:14px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px">${m}</div>
+            ${ss.map(s=>`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text3);padding:4px 0;border-bottom:1px solid var(--line)">
+              <span>${fDate(s.date)} · ${s.heure}</span>
+              <span class="badge badge-muted" style="font-size:9px">${s.spec}</span>
+            </div>`).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+function openAddMat(){
+  openModal('Ajouter une matière',`
+    <div class="fi"><label>Nom de la matière</label><input id="mn" placeholder="ex: Systèmes d'exploitation"></div>
+  `,[{l:'Annuler',c:'btn-ghost',fn:'mClose()'},{l:'Ajouter',c:'btn-prime',fn:'saveMat()'}]);
+}
+function saveMat(){
+  const n=document.getElementById('mn').value.trim();
+  if(!n){toast('Nom requis','t-err');return;}
+  if(DB.matieres.includes(n)){toast('Déjà existante','t-warn');return;}
+  DB.matieres.push(n);
+  addLog(`Ajout matière : ${n}`,'config');
+  mClose(); toast(`"${n}" ajoutée ✓`); rMatieres();
+}
+function delMat(n){
+  if(!confirm(`Supprimer "${n}" ?`))return;
+  DB.matieres=DB.matieres.filter(m=>m!==n);
+  addLog(`Suppression matière : ${n}`,'config');
+  toast(`"${n}" supprimée`,'t-warn'); rMatieres();
+}
+
+/* ════════════════════════════════════════
+   PAGE: RAPPORT
+════════════════════════════════════════ */
+function rRapport(){
+  const c=document.getElementById('content');
+  const studs=DB.users.filter(u=>u.role==='etudiant');
+  const specs=[...new Set(studs.map(u=>u.spec))];
+
+  const specData=specs.map(sp=>{
+    const ss=DB.sessions.filter(s=>s.spec===sp);
+    const uu=studs.filter(u=>u.spec===sp);
+    let tot=0,pres=0,abs=0;
+    uu.forEach(u=>ss.forEach(s=>{
+      const st=(DB.presences[s.id]||{})[u.id]||'none';
+      tot++;
+      if(st==='present'||st==='excused')pres++;
+      else if(st==='absent')abs++;
+    }));
+    return {sp,count:uu.length,sess:ss.length,rate:tot>0?Math.round(pres/tot*100):100,abs};
+  });
+
+  const topStuds=[...studs].sort((a,b)=>getRate(b.id).rate-getRate(a.id).rate).slice(0,6);
+
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Rapports & <em>Statistiques</em></h1>
+      <div class="pg-head-sub">Vue consolidée de toutes les spécialités</div>
+    </div>
+    <div class="pg-head-right">
+      <button class="btn btn-prime btn-sm" onclick="doExportWord()">📄 Export Word complet</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(${specData.length},1fr);gap:16px;margin-bottom:24px">
+    ${specData.map((d,i)=>{
+      const color=rc(d.rate);
+      return `<div class="spec-card" style="animation-delay:${i*.08}s">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:8px">${d.sp}</div>
+        <div class="spec-rate" style="color:${color}">${d.rate}%</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:4px">${d.count} étudiants · ${d.sess} sessions</div>
+        <div class="spec-prog"><div class="spec-prog-f" style="width:${d.rate}%;background:${color}"></div></div>
+        <div style="display:flex;gap:7px;margin-top:10px">
+          <span class="badge badge-jade" style="font-size:9px">Présence: ${d.rate}%</span>
+          <span class="badge badge-coral" style="font-size:9px">${d.abs} abs</span>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">🏆 Top présence</span></div>
+      <div class="panel-body">
+        ${topStuds.map((s,i)=>{
+          const {rate}=getRate(s.id);
+          const color=rc(rate);
+          const medals=['🥇','🥈','🥉','4','5','6'];
+          return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+            <div style="font-size:${i<3?'20px':'14px'};width:24px;text-align:center;color:var(--text3)">${medals[i]}</div>
+            <div class="u-av" style="width:32px;height:32px;border-radius:9px;background:${s.color}20;color:${s.color};font-size:11px">${ini(s)}</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600">${s.nom}</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">${s.spec}</div></div>
+            <div style="font-size:20px;font-weight:800;color:${color}">${rate}%</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><span class="panel-title">⚠ Absences fréquentes</span></div>
+      <div class="panel-body">
+        ${[...studs].sort((a,b)=>getRate(b.id).a-getRate(a.id).a).slice(0,6).map((s,i)=>{
+          const {a,rate}=getRate(s.id);
+          const color=rc(rate);
+          return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+            <div class="u-av" style="width:32px;height:32px;border-radius:9px;background:${s.color}20;color:${s.color};font-size:11px">${ini(s)}</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:600">${s.nom}</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3)">${s.spec}</div></div>
+            <span class="badge ${a>=3?'badge-coral':'badge-amber'}">${a} abs</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════
+   PAGE: DÉLÉGUÉS (Admin)
+════════════════════════════════════════ */
+function rDelegues(){
+  const c=document.getElementById('content');
+  const dels=DB.users.filter(u=>u.role==='delegue');
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Gestion des <em>Délégués</em></h1>
+      <div class="pg-head-sub">${dels.length} délégué(s) actif(s)</div>
+    </div>
+    <div class="pg-head-right">
+      <button class="btn btn-prime btn-sm" onclick="openAddDel()">＋ Ajouter délégué</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">👥 Délégués de classe</span></div>
+    <div class="panel-body">
+      ${dels.length===0?`<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-txt">Aucun délégué</div></div>`:
+        dels.map((d,i)=>`
+          <div class="del-row" style="animation-delay:${i*.05}s">
+            <div class="u-av" style="width:46px;height:46px;border-radius:13px;background:${d.color}20;color:${d.color};font-size:15px;font-weight:800">${ini(d)}</div>
+            <div class="del-info">
+              <div class="del-name">${d.nom}</div>
+              <div class="del-meta">ID: <strong>${d.id}</strong> · Spécialité: ${d.spec}</div>
+            </div>
+            <div class="del-actions">
+              <button class="btn btn-sky btn-xs" onclick="resetDPass('${d.id}')">🔑 Reset MDP</button>
+              <button class="btn btn-danger btn-xs" onclick="delDel('${d.id}')">🗑 Supprimer</button>
+            </div>
+          </div>`).join('')}
+    </div>
+  </div>`;
+}
+function openAddDel(){
+  const specs=[...new Set(DB.sessions.map(s=>s.spec))];
+  openModal('Ajouter un délégué',`
+    <div class="f2">
+      <div class="fi"><label>Nom complet</label><input id="dd-nom" placeholder="Prénom Nom"></div>
+      <div class="fi"><label>Identifiant</label><input id="dd-id" placeholder="delegue3"></div>
+    </div>
+    <div class="f2">
+      <div class="fi"><label>Mot de passe</label><input type="password" id="dd-pass" placeholder="••••••"></div>
+      <div class="fi"><label>Spécialité</label><select id="dd-spec">${specs.map(s=>`<option>${s}</option>`).join('')}</select></div>
+    </div>
+  `,[{l:'Annuler',c:'btn-ghost',fn:'mClose()'},{l:'Créer',c:'btn-prime',fn:'saveDel()'}]);
+}
+function saveDel(){
+  const nom=document.getElementById('dd-nom').value.trim();
+  const id=document.getElementById('dd-id').value.trim();
+  const pass=document.getElementById('dd-pass').value;
+  const spec=document.getElementById('dd-spec').value;
+  if(!nom||!id||!pass){toast('Tous les champs requis','t-err');return;}
+  if(DB.users.find(u=>u.id===id)){toast('ID déjà utilisé','t-err');return;}
+  DB.users.push({id,pass,role:'delegue',nom,spec,color:'#4db8ff',groupe:'—'});
+  addLog(`Création délégué : ${nom}`,'config');
+  mClose(); toast(`Délégué "${nom}" créé ✓`); rDelegues();
+}
+function delDel(id){
+  const u=DB.users.find(x=>x.id===id);
+  if(!confirm(`Supprimer le délégué "${u?.nom}" ?`))return;
+  DB.users=DB.users.filter(x=>x.id!==id);
+  addLog(`Suppression délégué : ${u?.nom}`,'config');
+  toast('Délégué supprimé','t-warn'); rDelegues(); buildSidebar();
+}
+function resetDPass(id){
+  const u=DB.users.find(x=>x.id===id); if(!u)return;
+  const np='del'+Math.random().toString(36).slice(2,7);
+  u.pass=np;
+  addLog(`Reset MDP : ${u.nom}`,'config');
+  toast(`Nouveau MDP: ${np}`);
+}
+
+/* ════════════════════════════════════════
+   PAGE: JOURNAL
+════════════════════════════════════════ */
+function rJournal(){
+  const c=document.getElementById('content');
+  const tIco={presence:'📋',config:'⚙',justif:'✉',login:'🔐'};
+  const tBg={presence:'var(--jade-dim)',config:'var(--amber-dim)',justif:'var(--sky-dim)',login:'var(--violet-dim)'};
+
+  function buildLog(){
+    const q=(document.getElementById('lq')?.value||'').toLowerCase();
+    const tf=document.getElementById('lt')?.value||'';
+    const logs=DB.logs.filter(l=>{
+      if(q&&!l.action.toLowerCase().includes(q)&&!(DB.users.find(u=>u.id===l.uid)?.nom||'').toLowerCase().includes(q))return false;
+      if(tf&&l.type!==tf)return false;
+      return true;
+    });
+    document.getElementById('log-body').innerHTML=logs.length===0?
+      `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-txt">Aucune entrée</div></div>`:
+      logs.map((l,i)=>{
+        const u=DB.users.find(x=>x.id===l.uid);
+        return `<div class="log-row" style="animation-delay:${i*.02}s">
+          <div class="log-ic" style="background:${tBg[l.type]||'var(--jade-dim)'}">${tIco[l.type]||'📌'}</div>
+          <div class="log-body">
+            <div class="log-action">${l.action}</div>
+            <div class="log-by">Par : ${u?.nom||l.uid}</div>
+          </div>
+          <div class="log-ts">${fDate(l.ts)}<br>${fTime(l.ts)}</div>
+        </div>`;
+      }).join('');
+  }
+
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Journal d'<em>Activité</em></h1>
+      <div class="pg-head-sub">${DB.logs.length} entrées</div>
+    </div>
+  </div>
+  <div class="toolbar" style="margin-bottom:20px">
+    <div class="search-field"><span class="si">🔍</span><input id="lq" placeholder="Filtrer…" oninput="buildLog2()"></div>
+    <select class="fsel" id="lt" onchange="buildLog2()">
+      <option value="">Tous les types</option>
+      <option value="presence">Présences</option>
+      <option value="config">Configuration</option>
+      <option value="justif">Justifications</option>
+      <option value="login">Connexions</option>
+    </select>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">🔍 Toutes les actions</span></div>
+    <div class="panel-body" id="log-body"></div>
+  </div>`;
+  window.buildLog2=buildLog;
+  buildLog();
+}
+
+/* ════════════════════════════════════════
+   PAGE: DASHBOARD (Étudiant)
+════════════════════════════════════════ */
+function rDashboard(){
+  const c=document.getElementById('content');
+  const u=CU;
+  const {rate,p,a,l,e,tot}=getRate(u.id);
+  const color=rc(rate);
+  const mySess=DB.sessions.filter(s=>s.spec===u.spec).slice().reverse().slice(0,6);
+
+  c.innerHTML=`
+  <div class="hero-card">
+    <div class="hero-av" style="background:${u.color}20;color:${u.color}">${ini(u)}</div>
+    <div>
+      <div class="hero-info"><h2>${u.nom}</h2>
+        <div class="hero-meta">${u.id} · Groupe ${u.groupe||'—'} · ${u.spec}</div>
+      </div>
+      <div class="hero-badges">
+        <span class="badge badge-jade">✓ ${p} présences</span>
+        <span class="badge badge-coral">✗ ${a} absences</span>
+        ${l>0?`<span class="badge badge-amber">⌛ ${l} retards</span>`:''}
+        ${e>0?`<span class="badge badge-sky">✉ ${e} justifiés</span>`:''}
+        <span class="badge badge-muted">${tot} sessions</span>
+      </div>
+    </div>
+    <div class="hero-rate">
+      <div class="rate-big" style="color:${color}">${rate}%</div>
+      <div class="rate-lbl">Taux présence</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card sc-jade"><div class="stat-card-bg">✓</div><div class="stat-lbl">Présences</div><div class="stat-num">${p}</div><div class="stat-foot"><span class="stat-pct">sur ${tot}</span><div class="stat-prog"><div class="stat-prog-f" style="width:${tot>0?p/tot*100:0}%"></div></div></div></div>
+    <div class="stat-card sc-coral"><div class="stat-card-bg">✗</div><div class="stat-lbl">Absences</div><div class="stat-num">${a}</div><div class="stat-foot"><span class="stat-pct">${a>=3?'⚠ Attention':'OK'}</span><div class="stat-prog"><div class="stat-prog-f" style="width:${tot>0?a/tot*100:0}%"></div></div></div></div>
+    <div class="stat-card sc-amber"><div class="stat-card-bg">⌛</div><div class="stat-lbl">Retards</div><div class="stat-num">${l}</div><div class="stat-foot"><span class="stat-pct">comptabilisés</span><div class="stat-prog"><div class="stat-prog-f" style="width:${tot>0?l/tot*100:0}%"></div></div></div></div>
+    <div class="stat-card sc-sky"><div class="stat-card-bg">✉</div><div class="stat-lbl">Justifiés</div><div class="stat-num">${e}</div><div class="stat-foot"><span class="stat-pct">acceptés</span><div class="stat-prog"><div class="stat-prog-f" style="width:${tot>0?e/tot*100:0}%"></div></div></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-title">📅 Sessions récentes</span>
+      <button class="btn btn-ghost btn-xs" onclick="showPage('mes-absences')">Voir tout →</button>
+    </div>
+    <div class="panel-body">
+      <div class="sess-list">
+        ${mySess.map((s,i)=>{
+          const st=(DB.presences[s.id]||{})[u.id]||'none';
+          const dObj=new Date(s.date+'T00:00');
+          const hasJ=DB.justifications.find(j=>j.userId===u.id&&j.sessionId===s.id);
+          const canJ=st==='absent'&&!hasJ;
+          return `<div class="sess-row" style="animation-delay:${i*.05}s">
+            <div class="sess-date-box">
+              <div class="sess-day">${dObj.getDate()}</div>
+              <div class="sess-month">${dObj.toLocaleDateString('fr-FR',{month:'short'})}</div>
+            </div>
+            <div><div class="sess-course">${s.matiere}</div><div class="sess-time">${s.heure}</div></div>
+            <div>${stBadge(st)}</div>
+            <div>
+              ${canJ?`<button class="just-btn" onclick="openJustify('${s.id}','${s.matiere}','${fDate(s.date)}')">✏ Justifier</button>`:
+                hasJ?`<span class="badge ${hasJ.status==='accepted'?'badge-jade':hasJ.status==='refused'?'badge-coral':'badge-amber'}">${hasJ.status==='accepted'?'Acceptée':hasJ.status==='refused'?'Refusée':'En attente'}</span>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════
+   PAGE: MES ABSENCES (Étudiant)
+════════════════════════════════════════ */
+function rMesAbsences(){
+  const c=document.getElementById('content');
+  const u=CU;
+  const mySess=DB.sessions.filter(s=>s.spec===u.spec);
+
+  c.innerHTML=`
+  <div class="pg-head">
+    <div class="pg-head-left">
+      <h1>Mes <em>Absences</em></h1>
+      <div class="pg-head-sub">Historique complet — ${mySess.length} sessions</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><span class="panel-title">📋 Toutes les sessions</span></div>
+    <div class="panel-body">
+      <div class="sess-list">
+        ${mySess.map((s,i)=>{
+          const st=(DB.presences[s.id]||{})[u.id]||'none';
+          const dObj=new Date(s.date+'T00:00');
+          const hasJ=DB.justifications.find(j=>j.userId===u.id&&j.sessionId===s.id);
+          const canJ=st==='absent'&&!hasJ;
+          return `<div class="sess-row" style="grid-template-columns:52px 1fr 120px 160px 160px auto;animation-delay:${i*.04}s">
+            <div class="sess-date-box">
+              <div class="sess-day">${dObj.getDate()}</div>
+              <div class="sess-month">${dObj.toLocaleDateString('fr-FR',{month:'short'})}</div>
+            </div>
+            <div><div class="sess-course">${s.matiere}</div><div class="sess-time">${s.heure}</div></div>
+            <div>${stBadge(st)}</div>
+            <div>
+              ${hasJ?`<span class="badge ${hasJ.status==='accepted'?'badge-jade':hasJ.status==='refused'?'badge-coral':'badge-amber'}" style="font-size:10px">${hasJ.status==='accepted'?'✓ Acceptée':hasJ.status==='refused'?'✗ Refusée':'⏳ En attente'}</span>`:''}
+            </div>
+            <div>
+              ${canJ?`<button class="just-btn" onclick="openJustify('${s.id}','${s.matiere}','${fDate(s.date)}')">✏ Justifier</button>`:''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function openJustify(sid,mat,dateStr){
+  openModal('Soumettre une justification',`
+    <div style="background:var(--panel2);border:1px solid var(--line2);border-radius:var(--r-md);padding:14px;margin-bottom:18px">
+      <div style="font-size:13px;font-weight:700">📅 ${mat} — ${dateStr}</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px">Votre demande sera examinée par le délégué de classe.</div>
+    </div>
+    <div class="fi"><label>Motif de l'absence *</label>
+      <textarea id="jm" rows="4" placeholder="Décrivez votre motif (maladie, événement familial, transport…)"></textarea>
+    </div>
+  `,[{l:'Annuler',c:'btn-ghost',fn:'mClose()'},{l:'Envoyer',c:'btn-prime',fn:`submitJ('${sid}')`}]);
+}
+
+function submitJ(sid){
+  const m=document.getElementById('jm').value.trim();
+  if(!m){toast('Motif requis','t-err');return;}
+  DB.justifications.push({id:'J'+(DB.nx.J++),userId:CU.id,sessionId:sid,motif:m,status:'pending',date:new Date().toISOString()});
+  addLog(`Justification soumise — session ${sid}`,'justif');
+  mClose(); toast('Justification envoyée ✓');
+  if(CP==='mes-absences')rMesAbsences(); else rDashboard();
+}
+
+/* ════════════════════════════════════════
+   ADD SESSION MODAL
+════════════════════════════════════════ */
+function openAddSession(){
+  const matOpts=DB.matieres.map(m=>`<option>${m}</option>`).join('');
+  const specOpts=[...new Set(DB.users.filter(u=>u.role==='etudiant').map(u=>u.spec))].map(s=>`<option>${s}</option>`).join('');
+  openModal('Nouvelle session',`
+    <div class="fi"><label>Matière</label><select id="ns-m">${matOpts}</select></div>
+    <div class="f2">
+      <div class="fi"><label>Date</label><input type="date" id="ns-d" value="2026-03-17"></div>
+      <div class="fi"><label>Horaire</label><input id="ns-h" value="08:00–10:00"></div>
+    </div>
+    <div class="fi"><label>Spécialité</label><select id="ns-s">${specOpts}</select></div>
+  `,[{l:'Annuler',c:'btn-ghost',fn:'mClose()'},{l:'Créer session',c:'btn-prime',fn:'saveSession()'}]);
+}
+function saveSession(){
+  const mat=document.getElementById('ns-m').value;
+  const date=document.getElementById('ns-d').value;
+  const heure=document.getElementById('ns-h').value;
+  const spec=document.getElementById('ns-s').value;
+  const id='S'+String(DB.nx.S++).padStart(3,'0');
+  DB.sessions.push({id,matiere:mat,date,heure,spec});
+  DB.presences[id]={};
+  addLog(`Création session: ${mat} — ${fDate(date)}`,'config');
+  mClose(); toast(`Session "${mat}" créée ✓`); rPresences();
+}
+
+/* ════════════════════════════════════════
+   EXPORT WORD
+════════════════════════════════════════ */
+function doExportWord(){
+  const now=new Date();
+  const studs=DB.users.filter(u=>u.role==='etudiant');
+  const specs=[...new Set(studs.map(u=>u.spec))];
+
+  let html=`<html><head><meta charset="UTF-8">
+  <style>
+    body{font-family:Calibri,sans-serif;font-size:11pt;color:#1a1a2e;margin:2.5cm}
+    h1{font-size:18pt;font-weight:900;color:#060810;border-bottom:3px solid #00e5a0;padding-bottom:8px;margin-bottom:20px}
+    h2{font-size:13pt;font-weight:700;color:#1a3a5c;margin-top:28px;margin-bottom:10px;padding-left:10px;border-left:4px solid #00e5a0}
+    h3{font-size:11pt;color:#2c3e50;margin:16px 0 6px}
+    table{border-collapse:collapse;width:100%;margin-bottom:24px}
+    th{background:#060810;color:#00e5a0;padding:8px 12px;text-align:left;font-size:10pt;letter-spacing:.5px}
+    td{padding:7px 12px;font-size:10pt;border-bottom:1px solid #e8ecf0}
+    tr:nth-child(even)td{background:#f8fafb}
+    .p{color:#00966b;font-weight:700}.a{color:#c0392b;font-weight:700}.l{color:#d68910;font-weight:700}.e{color:#1a6fa6;font-weight:700}
+    .info-box{background:#f0fdf8;border:1px solid #00e5a0;border-radius:8px;padding:16px;margin-bottom:28px;display:table;width:100%}
+    .info-row{margin:4px 0;font-size:11pt}
+    .stamp{text-align:right;font-size:9pt;color:#7f8c8d;margin-top:32px;padding-top:12px;border-top:1px solid #ecf0f1}
+  </style></head><body>
+  <h1>📋 EduTrack Pro — Rapport de Présences</h1>
+  <div class="info-box">
+    <div class="info-row"><b>Date d'édition :</b> ${now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div>
+    <div class="info-row"><b>Heure :</b> ${now.toLocaleTimeString('fr-FR')}</div>
+    <div class="info-row"><b>Édité par :</b> ${CU.nom} (${CU.role})</div>
+    <div class="info-row"><b>Total étudiants :</b> ${studs.length} &nbsp;|&nbsp; <b>Total sessions :</b> ${DB.sessions.length} &nbsp;|&nbsp; <b>Matières :</b> ${DB.matieres.length}</div>
+  </div>`;
+
+  specs.forEach(sp=>{
+    const ss=DB.sessions.filter(s=>s.spec===sp);
+    const uu=studs.filter(u=>u.spec===sp);
+    html+=`<h2>🎓 ${sp} &nbsp;&nbsp;<small style="font-size:10pt;color:#7f8c8d">(${uu.length} étudiants · ${ss.length} sessions)</small></h2>
+    <table><thead><tr><th>N°</th><th>Étudiant</th><th>ID</th><th>Groupe</th>`;
+    ss.forEach(s=>{html+=`<th>${s.matiere}<br><span style="font-size:8pt;color:#ccc">${s.date}</span></th>`;});
+    html+=`<th>Taux</th><th>Absences</th></tr></thead><tbody>`;
+    uu.forEach((u,i)=>{
+      const{rate,a}=getRate(u.id);
+      html+=`<tr><td>${i+1}</td><td><b>${u.nom}</b></td><td style="font-size:9pt;color:#7f8c8d">${u.id}</td><td>${u.groupe||'—'}</td>`;
+      ss.forEach(s=>{
+        const st=(DB.presences[s.id]||{})[u.id]||'—';
+        const icons={present:'✓',absent:'✗',late:'⌛',excused:'✉','—':'—'};
+        const cls={present:'p',absent:'a',late:'l',excused:'e','—':''}[st]||'';
+        html+=`<td class="${cls}" style="text-align:center">${icons[st]||st}</td>`;
+      });
+      html+=`<td class="${rate>=80?'p':rate>=60?'l':'a'}" style="font-weight:700">${rate}%</td><td class="${a>=3?'a':''}">${a}</td></tr>`;
+    });
+    html+=`</tbody></table>`;
+  });
+
+  html+=`<h2>✉️ Justifications</h2><table>
+  <thead><tr><th>Étudiant</th><th>Session</th><th>Matière</th><th>Motif</th><th>Statut</th><th>Date</th></tr></thead><tbody>`;
+  DB.justifications.forEach(j=>{
+    const u=DB.users.find(x=>x.id===j.userId);
+    const s=DB.sessions.find(x=>x.id===j.sessionId);
+    const stMap={pending:'⏳ En attente',accepted:'✓ Acceptée',refused:'✗ Refusée'};
+    const cls={pending:'l',accepted:'p',refused:'a'}[j.status]||'';
+    html+=`<tr><td>${u?.nom||'?'}</td><td>${j.sessionId}</td><td>${s?.matiere||'?'}</td><td>${j.motif}</td><td class="${cls}">${stMap[j.status]||j.status}</td><td>${fDate(j.date)}</td></tr>`;
+  });
+  html+=`</tbody></table>
+  <div class="stamp">Document généré automatiquement par EduTrack Pro · ${now.toLocaleString('fr-FR')}</div>
+  </body></html>`;
+
+  const blob=new Blob([html],{type:'application/msword'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`EduTrack_${now.toISOString().slice(0,10)}.doc`;
+  a.click(); URL.revokeObjectURL(url);
+  addLog('Export Word généré','config');
+  toast('Document Word téléchargé 📄');
+}
+
+/* ════════════════════════════════════════
+   MODAL ENGINE
+════════════════════════════════════════ */
+function openModal(title,body,btns=[]){
+  document.getElementById('mtitle').textContent=title;
+  document.getElementById('mbody').innerHTML=body;
+  document.getElementById('mfoot').innerHTML=btns.map(b=>`<button class="btn ${b.c}" onclick="${b.fn}">${b.l}</button>`).join('');
+  document.getElementById('mover').classList.add('open');
+}
+function mClose(){ document.getElementById('mover').classList.remove('open') }
+function mOverClose(e){ if(e.target===document.getElementById('mover'))mClose() }
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function toast(msg,type=''){
+  const w=document.getElementById('tw');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  const ico={'':'✓','t-err':'⚠','t-warn':'⚡'}[type]||'✓';
+  el.innerHTML=`<span class="toast-icon">${ico}</span>${msg}`;
+  w.appendChild(el);
+  setTimeout(()=>{el.style.cssText='opacity:0;transform:translateX(20px);transition:all .3s';setTimeout(()=>el.remove(),300)},3200);
+}
+
+/* ════════════════════════════════════════
+   SORT (stub for extensibility)
+════════════════════════════════════════ */
+function sortTbl(field){ /* handled inline */ }
+
+/* ════════════════════════════════════════
+   BOOT
+════════════════════════════════════════ */
+window.addEventListener('DOMContentLoaded',()=>{ document.getElementById('lu').focus() });
+</script>
+</body>
+</html>
